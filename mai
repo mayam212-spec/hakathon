@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ID Tracker - واجهة متكاملة</title>
+    <style>
+        /* ======================== 1. الإعدادات العامة والأساسية ======================== */
+        body {
+            font-family: 'Tahoma', 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f4f8;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .app-container {
+            max-width: 450px; /* محاكاة شاشة الهاتف */
+            margin: 0 auto;
+            background-color: white;
+            min-height: 100vh;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-content {
+            padding: 20px 15px;
+            padding-bottom: 70px; /* مساحة شريط التنقل */
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: #0056b3; /* الأزرق الأساسي للثقة */
+            color: white;
+            font-size: 1.1em;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.2em;
+        }
+
+        .header .header-icons {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* ======================== 2. مكونات لوحة القيادة (Dashboard) ======================== */
+        
+        .security-status-card {
+            padding: 15px;
+            margin: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .status-safe {
+            background-color: #e6f7e9; /* أخضر فاتح */
+            color: #28a745;
+            border: 1px solid #28a745;
+        }
+
+        .quick-control-card {
+            background-color: #f7f9fc;
+            padding: 20px;
+            margin: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #0056b3;
+            text-align: center;
+        }
+
+        .instant-freeze {
+            background-color: #dc3545; /* أحمر للطوارئ */
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 90%;
+            transition: background-color 0.3s;
+        }
+
+        .document-card {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .doc-icon {
+            font-size: 2em;
+            margin-left: 15px;
+        }
+
+        .doc-info {
+            flex-grow: 1;
+        }
+
+        .timeline-button {
+            background-color: #f0f0f0;
+            color: #0056b3;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            cursor: pointer;
+        }
+
+        /* ======================== 3. مكونات السجل الزمني (Timeline) ======================== */
+        
+        .filters-container {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            background-color: #f7f9fc;
+        }
+
+        .filter-select, .filter-input, .search-button {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 0.9em;
+        }
+        
+        .filter-select { flex-grow: 1; }
+        .search-button { background-color: #007bff; color: white; border: none; cursor: pointer; }
+
+        .timeline-event {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            background-color: #fff;
+            border-right: 5px solid #0056b3; /* خط زمني */
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .event-icon { font-size: 1.8em; padding-top: 5px; }
+        .event-title { margin: 0 0 5px 0; font-size: 1.1em; color: #333; font-weight: bold; }
+        .event-details, .event-time { margin: 0; color: #666; font-size: 0.9em; }
+
+        .event-security-alert {
+            border-right: 5px solid #ffc107; /* تحذير أصفر */
+            background-color: #fff9e6;
+        }
+
+        /* ======================== 4. مكونات تفاصيل الوثيقة ======================== */
+        
+        .doc-detail-view {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .doc-display-card {
+            background-color: #0056b3;
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .doc-display-card h2 {
+            margin-top: 5px;
+            font-size: 1.5em;
+        }
+
+        .doc-status-info {
+            background-color: #e6f7e9;
+            color: #28a745;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .action-button-group {
+            display: flex;
+            justify-content: space-around;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .doc-action-button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 45%;
+        }
+
+        /* ======================== 5. شريط التنقل السفلي ======================== */
+        
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 450px;
+            background-color: white;
+            border-top: 1px solid #ddd;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            height: 60px;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            text-decoration: none;
+            color: #666;
+            font-size: 0.75em;
+            padding: 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: color 0.3s;
+        }
+
+        .nav-item.active {
+            color: #0056b3;
+            font-weight: bold;
+        }
+
+        /* محاكاة تبديل الصفحات */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .back-button-header {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="app-container">
+
+        <section id="dashboard" class="page active">
+            <header class="header">
+                <h1>ID Tracker</h1>
+                <div class="header-icons">
+                    <button class="nav-button" onclick="showPage('notifications')">🔔</button>
+                    </div>
+            </header>
+            
+            <div class="page-content">
+                
+                <div class="security-status-card status-safe">
+                    <p>✅ ملفك آمن حاليًا. تفاعلات الوثائق طبيعية.</p>
+                </div>
+
+                <div class="quick-control-card">
+                    <h2>تحكم فوري بالطوارئ</h2>
+                    <p class="freeze-note">يُستخدم لتعطيل جميع وثائقك في حالة الفقدان أو السرقة.</p>
+                    <button class="instant-freeze">🔒 تعطيل فوري للوثائق (Freeze)</button>
+                </div>
+
+                <h3>وثائقي النشطة</h3>
+                
+                <div class="document-list-section">
+                    
+                    <div class="document-card">
+                        <span class="doc-icon">👤</span>
+                        <div class="doc-info">
+                            <h4>الهوية الوطنية</h4>
+                            <p class="doc-status" style="color:#28a745;">صالح / سارية المفعول</p>
+                        </div>
+                        <button class="timeline-button" onclick="showPage('timeline')">السجل الزمني ➡️</button>
+                    </div>
+                    
+                    <div class="document-card">
+                        <span class="doc-icon">🚗</span>
+                        <div class="doc-info">
+                            <h4>رخصة القيادة</h4>
+                            <p class="doc-status" style="color:#dc3545;">⚠️ ينتهي خلال 30 يوماً</p>
+                        </div>
+                        <button class="timeline-button" onclick="showPage('document-details')">التفاصيل ➡️</button>
+                    </div>
+
+                     <div class="document-card">
+                        <span class="doc-icon">✈️</span>
+                        <div class="doc-info">
+                            <h4>جواز السفر</h4>
+                            <p class="doc-status" style="color:#28a745;">صالح / سارية المفعول</p>
+                        </div>
+                        <button class="timeline-button" onclick="showPage('timeline')">السجل الزمني ➡️</button>
+                    </div>
+                    
+                </div>
+            </div>
+        </section>
+        
+        <section id="timeline" class="page">
+            <header class="header">
+                <button class="back-button-header" onclick="showPage('dashboard')">←</button>
+                <h1>السجل الزمني</h1>
+            </header>
+
+            <div class="filters-container">
+                <select class="filter-select">
+                    <option>جميع الوثائق</option>
+                    <option>رخصة القيادة</option>
+                </select
